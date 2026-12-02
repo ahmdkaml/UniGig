@@ -46,6 +46,6 @@ The frontend enforces a clean, flat 3-folder architecture under `src/app/`:
    * `FreelancerProfileRequest`, `FreelancerProfileResponse` (`profile.models.ts`) ↔ `FreelancerProfileRequest`, `FreelancerProfileResponse`
    * `GigStatus`, `Category`, `GigRequest`, `GigResponse`, `PageResponse<T>` (`gig.models.ts`) ↔ `GigStatus`, `CategoryResponse`, `CreateGigRequest`, `GigResponse`, `Page<T>`
 2. **Zero Silent Drift:**
-   * Property names (exact `camelCase` JSON keys), value types (`Long` → `number`, `String` → `string`, `boolean` → `boolean`, `Instant` → ISO-8601 `string`), optionality/nullability, and enum string constants (`'FREELANCER' | 'CLIENT'`, `'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELED'`) MUST remain identical on both sides.
+   * Property names (exact `camelCase` JSON keys), value types (`Long` → `number`, `String` → `string`, `boolean` → `boolean`, `Instant` → ISO-8601 `string`), optionality/nullability, and enum string constants (`'FREELANCER' | 'CLIENT' | 'ADMIN'`, `'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELED'`) MUST remain identical on both sides.
    * Never rename, add, or remove a field in a backend DTO without updating the matching frontend model—and never add unbacked wire properties to a frontend DTO model.
 3. **Pull Request Verification:** Any PR that modifies a backend DTO or a frontend `core/models` file MUST verify parity against its counterpart and pass `npx ng build --configuration production` (`Frontend CI`).
