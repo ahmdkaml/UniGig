@@ -1,14 +1,14 @@
 # Backend Conventions (`unigig-backend`)
 
 ## 1. Package Responsibilities (`com.unigig.backend.*`)
-* `config/` — Spring Security (`SecurityConfig`), CORS configuration, and `PasswordEncoder` (`BCryptPasswordEncoder`) beans.
+* `config/` — Spring Security (`SecurityConfig`, `AdminSeeder`), CORS configuration, and `PasswordEncoder` (`BCryptPasswordEncoder`) beans.
 * `controller/` — REST routing (`@RestController`, `@RequestMapping("/api/...")`), HTTP status codes, and `@Valid` request binding only. Controllers must not contain business rules.
   * `AuthController` (`/api/auth`) — `POST /register` (`201 Created`), `POST /login` (`200 OK`).
   * `ProfileController` (`/api/profiles`) — `GET /me` (`200 OK`), `PUT /me` (`200 OK`), `GET /{userId}` (`200 OK`).
   * `GigController` (`/api/gigs`) — `GET /api/gigs` (`200 OK`, paginated search with optional `keyword`, `categoryId`, `page`), `POST /api/gigs` (`201 Created`, `CLIENT` role required).
   * `CategoryController` (`/api/categories`) — `GET /api/categories` (`200 OK`, sorted alphabetically by `name`).
 * `dto/` — Immutable Java `record` types for HTTP request/response payloads (`AuthResponse`, `RegisterRequest`, `LoginRequest`, `FreelancerProfileRequest`, `FreelancerProfileResponse`, `CreateGigRequest`, `GigResponse`, `CategoryResponse`, `ErrorResponse`). Never expose JPA `@Entity` classes directly in HTTP responses; use static factory methods (e.g., `GigResponse.from(gig)`, `FreelancerProfileResponse.from(profile)`, `CategoryResponse.from(category)`).
-* `entity/` — JPA `@Entity` classes (`User`, `FreelancerProfile`, `Gig`, `Category`) and domain enums (`UserRole`: `FREELANCER`, `CLIENT`; `GigStatus`: `OPEN`, `IN_PROGRESS`, `COMPLETED`, `CANCELED`).
+* `entity/` — JPA `@Entity` classes (`User`, `FreelancerProfile`, `Gig`, `Category`) and domain enums (`UserRole`: `FREELANCER`, `CLIENT`, `ADMIN`; `GigStatus`: `OPEN`, `IN_PROGRESS`, `COMPLETED`, `CANCELED`).
 * `exception/` — `GlobalExceptionHandler` (`@RestControllerAdvice`) translating validation, security, persistence, and unexpected exceptions into uniform `ErrorResponse` payloads.
 * `repository/` — Spring Data JPA interfaces (`UserRepository`, `FreelancerRepository`, `GigRepository`, `CategoryRepository`). Custom JPQL filter queries belong here (e.g., `GigRepository.searchByStatusAndFilters`).
 * `security/` — `JwtService` (HMAC-SHA256 token generation and validation with `userId` and `role` claims) and `JwtAuthenticationFilter` (`OncePerRequestFilter` populating `SecurityContextHolder` with `ROLE_<UserRole>`).
