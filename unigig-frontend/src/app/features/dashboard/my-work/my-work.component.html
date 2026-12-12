@@ -1,0 +1,79 @@
+<section class="mx-auto max-w-6xl px-4 py-8">
+  <h1 class="mb-4 text-2xl font-bold text-gray-900">My Work</h1>
+
+  <div *ngIf="!accessDenied" class="mb-6 flex gap-2 border-b border-gray-200 pb-2">
+    <button
+      type="button"
+      (click)="switchTab('ongoing')"
+      [class.font-semibold]="activeTab === 'ongoing'"
+      class="rounded-lg px-4 py-2 text-sm border"
+    >
+      Ongoing
+    </button>
+    <button
+      type="button"
+      (click)="switchTab('finished')"
+      [class.font-semibold]="activeTab === 'finished'"
+      class="rounded-lg px-4 py-2 text-sm border"
+    >
+      Finished
+    </button>
+  </div>
+
+  <div *ngIf="errorMessage" class="mb-4 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+    {{ errorMessage }}
+  </div>
+
+  <p *ngIf="loading" class="text-sm text-gray-500">Loading...</p>
+
+  <div *ngIf="!loading && !accessDenied && !errorMessage && gigs.length === 0" class="rounded-lg border p-6 text-center text-sm text-gray-600">
+    No {{ activeTab }} gigs found.
+  </div>
+
+  <table *ngIf="!loading && !accessDenied && gigs.length > 0" class="w-full border-collapse text-left text-sm">
+    <thead>
+      <tr class="border-b">
+        <th class="py-2 pr-4">Title</th>
+        <th class="py-2 pr-4">Client</th>
+        <th class="py-2 pr-4">Budget</th>
+        <th class="py-2 pr-4">Status</th>
+        <th class="py-2 pr-4">Last Status Change</th>
+        <th class="py-2">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let gig of gigs" class="border-b">
+        <td class="py-2 pr-4">
+          <a [routerLink]="['/gigs', gig.id]" class="underline">{{ gig.title }}</a>
+        </td>
+        <td class="py-2 pr-4">{{ gig.clientName || '-' }}</td>
+        <td class="py-2 pr-4">{{ gig.budget != null ? gig.budget : '-' }}</td>
+        <td class="py-2 pr-4">{{ gig.status }}</td>
+        <td class="py-2 pr-4">{{ gig.lastStatusChangeAt ? (gig.lastStatusChangeAt | date:'mediumDate') : '-' }}</td>
+        <td class="py-2">
+          <button
+            *ngIf="gig.status === 'IN_PROGRESS'"
+            type="button"
+            (click)="deliverWork(gig.id)"
+            class="rounded border px-3 py-1 text-xs"
+          >
+            Deliver work
+          </button>
+          <span *ngIf="gig.status === 'DELIVERED'" class="text-xs text-gray-600">
+            Waiting for client review
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="!loading && !accessDenied && totalPages > 1" class="mt-6 flex items-center justify-between">
+    <button type="button" (click)="goToPreviousPage()" [disabled]="isFirstPage" class="rounded border px-3 py-1 text-sm">
+      Previous
+    </button>
+    <span class="text-sm">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+    <button type="button" (click)="goToNextPage()" [disabled]="isLastPage" class="rounded border px-3 py-1 text-sm">
+      Next
+    </button>
+  </div>
+</section>
