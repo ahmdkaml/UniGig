@@ -1,17 +1,23 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+import { ChatService } from '../../core/services/chat.service';
 import { GigService } from '../../core/services/gig.service';
+import { ThreadSummaryResponse } from '../../core/models/chat.models';
 import { Category, GigResponse } from '../../core/models/gig.models';
 
 @Component({
   selector: 'app-marketplace',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink],
   templateUrl: './marketplace.html',
 })
 export class Marketplace implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly gigService = inject(GigService);
+  private readonly chatService = inject(ChatService);
+  protected readonly authService = inject(AuthService);
 
   protected readonly categories = signal<Category[]>([]);
   protected readonly gigs = signal<GigResponse[]>([]);
@@ -22,6 +28,10 @@ export class Marketplace implements OnInit {
   protected readonly isLastPage = signal(true);
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly expandedThreadGigs = signal<number[]>([]);
+  protected readonly threadsByGig = signal<Record<number, ThreadSummaryResponse[]>>({});
+  protected readonly loadingThreads = signal<Record<number, boolean>>({});
+  protected readonly threadErrors = signal<Record<number, string>>({});
 
   protected readonly filterForm = this.fb.group({
     keyword: [''],
@@ -94,5 +104,47 @@ export class Marketplace implements OnInit {
     if (!this.isLastPage()) {
       this.loadGigs(this.currentPage() + 1);
     }
+  }
+
+  protected isOwnGig(gig: GigResponse): boolean {
+    const user = this.authService.currentUser();
+    return user?.role === 'CLIENT' && user.userId === gig.clientId;
+  }
+
+  protected isThreadsExpanded(gigId: number): boolean {
+    return this.expandedThreadGigs().includes(gigId);
+  }
+
+  protected toggleThreads(gigId: number): void {
+    if (this.isThreadsExpanded(gigId)) {
+      this.expandedThreadGigs.update((ids) => ids.filter((id) => id !== gigId));
+      return;
+    }
+
+    this.expandedThreadGigs.update((ids) => [...ids, gigId]);
+    if (Object.prototype.hasOwnProperty.call(this.threadsByGig(), gigId) || this.loadingThreads()[gigId]) return;
+    this.loadThreads(gigId);
+  }
+
+  protected retryThreads(gigId: number): void {
+    this.loadThreads(gigId);
+  }
+
+  private loadThreads(gigId: number): void {
+    this.loadingThreads.update((state) => ({ ...state, [gigId]: true }));
+    this.threadErrors.update((state) => ({ ...state, [gigId]: '' }));
+    this.chatService.getThreadsForGig(gigId).subscribe({
+      next: (threads) => {
+        this.threadsByGig.update((state) => ({ ...state, [gigId]: threads }));
+        this.loadingThreads.update((state) => ({ ...state, [gigId]: false }));
+      },
+      error: () => {
+        this.threadErrors.update((state) => ({
+          ...state,
+          [gigId]: 'Could not load conversations. Please try again.',
+        }));
+        this.loadingThreads.update((state) => ({ ...state, [gigId]: false }));
+      },
+    });
   }
 }
