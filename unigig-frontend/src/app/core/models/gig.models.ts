@@ -14,7 +14,9 @@
  * ============================================================================
  */
 
-export type GigStatus = 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELED';
+export type GigStatus = 'OPEN' | 'IN_PROGRESS' | 'DELIVERED' | 'COMPLETED' | 'CANCELED';
+
+export type MyWorkTab = 'ongoing' | 'finished';
 
 export interface Category {
   id: number;
@@ -43,6 +45,15 @@ export interface GigSearchParams {
   keyword?: string;
   categoryId?: number | null;
   page?: number;
+}
+
+export interface MyWorkGigResponse {
+  id: number;
+  title: string;
+  clientName: string | null;
+  budget: number | null;
+  status: GigStatus;
+  lastStatusChangeAt: string | null;
 }
 
 export interface PageResponse<T> {
