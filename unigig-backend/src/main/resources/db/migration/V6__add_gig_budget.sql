@@ -1,2 +1,0 @@
-ALTER TABLE gigs
-    ADD COLUMN budget NUMERIC(12, 2);

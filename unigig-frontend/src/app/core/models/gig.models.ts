@@ -51,7 +51,6 @@ export interface MyWorkGigResponse {
   id: number;
   title: string;
   clientName: string | null;
-  budget: number | null;
   status: GigStatus;
   lastStatusChangeAt: string | null;
 }

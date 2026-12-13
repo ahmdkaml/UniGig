@@ -39,7 +39,7 @@ public class GigService {
     public GigResponse createGig(CreateGigRequest request, Authentication authentication) {
         User client = resolveAuthenticatedUser(authentication);
 
-        if (client.getRole() != UserRole.CLIENT) {
+        if (client.getRole() != UserRole.CLIENT && client.getRole() != UserRole.BOTH) {
             throw new AccessDeniedException("Only clients can post gigs");
         }
 

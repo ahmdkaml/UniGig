@@ -32,7 +32,7 @@ public class ClientProfileService {
     private User findClient(String email) {
         User user = userRepository.findByEmail(email.trim().toLowerCase())
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
-        if (user.getRole() != UserRole.CLIENT) {
+        if (user.getRole() != UserRole.CLIENT && user.getRole() != UserRole.BOTH) {
             throw new AccessDeniedException("Only client accounts can edit a client profile");
         }
         return user;

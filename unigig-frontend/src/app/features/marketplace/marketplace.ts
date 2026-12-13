@@ -108,7 +108,12 @@ export class Marketplace implements OnInit {
 
   protected isOwnGig(gig: GigResponse): boolean {
     const user = this.authService.currentUser();
-    return user?.role === 'CLIENT' && user.userId === gig.clientId;
+    return (user?.role === 'CLIENT' || user?.role === 'BOTH') && user.userId === gig.clientId;
+  }
+
+  protected canPostGig(): boolean {
+    const role = this.authService.currentUser()?.role;
+    return role === 'CLIENT' || role === 'BOTH';
   }
 
   protected isThreadsExpanded(gigId: number): boolean {

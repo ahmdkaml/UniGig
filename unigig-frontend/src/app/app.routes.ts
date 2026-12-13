@@ -29,9 +29,8 @@ export const routes: Routes = [
     loadChildren: () => import('./features/gigs/gigs.routes').then((m) => m.GIG_ROUTES),
   },
   {
-    path: 'dashboard/my-work',
+    path: 'dashboard',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/dashboard/my-work/my-work.component').then((m) => m.MyWorkComponent),
+    loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
   },
 ];

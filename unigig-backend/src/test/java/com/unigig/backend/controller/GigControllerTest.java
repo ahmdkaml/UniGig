@@ -65,12 +65,11 @@ class GigControllerTest {
     }
 
     // Builds the request JSON. Pass null to leave a field out of the body entirely
-    private String gigJson(String title, String description, Long categoryId, String budget) {
+    private String gigJson(String title, String description, Long categoryId) {
         List<String> fields = new ArrayList<>();
         if (title != null) fields.add("\"title\": \"" + title + "\"");
         if (description != null) fields.add("\"description\": \"" + description + "\"");
         if (categoryId != null) fields.add("\"categoryId\": " + categoryId);
-        if (budget != null) fields.add("\"budget\": " + budget);
         return "{" + String.join(",", fields) + "}";
     }
 
@@ -98,7 +97,7 @@ class GigControllerTest {
         mockMvc.perform(post("/api/gigs")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(gigJson("Build a landing page", "Need a one-page site", category.getId(), "150.50")))
+                        .content(gigJson("Build a landing page", "Need a one-page site", category.getId())))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title").value("Build a landing page"))
                 .andExpect(jsonPath("$.status").value("OPEN"));
@@ -120,7 +119,7 @@ class GigControllerTest {
         User client = createAndSaveUser("client@alexu.edu.eg", UserRole.CLIENT);
         Category category = createAndSaveCategory();
         expectPostRejectedWith400(jwtService.generateToken(client),
-                gigJson(null, "Need a one-page site", category.getId(), "100"));
+                gigJson(null, "Need a one-page site", category.getId()));
     }
 
     @Test
@@ -128,21 +127,21 @@ class GigControllerTest {
         User client = createAndSaveUser("client@alexu.edu.eg", UserRole.CLIENT);
         Category category = createAndSaveCategory();
         expectPostRejectedWith400(jwtService.generateToken(client),
-                gigJson("Build a landing page", null, category.getId(), "100"));
+                gigJson("Build a landing page", null, category.getId()));
     }
 
     @Test
     void postGig_missingCategory_returns400() throws Exception {
         User client = createAndSaveUser("client@alexu.edu.eg", UserRole.CLIENT);
         expectPostRejectedWith400(jwtService.generateToken(client),
-                gigJson("Build a landing page", "Need a one-page site", null, "100"));
+                gigJson("Build a landing page", "Need a one-page site", null));
     }
 
     @Test
     void postGig_unknownCategory_returns400() throws Exception {
         User client = createAndSaveUser("client@alexu.edu.eg", UserRole.CLIENT);
         expectPostRejectedWith400(jwtService.generateToken(client),
-                gigJson("Build a landing page", "Need a one-page site", 999999L, "100"));
+                gigJson("Build a landing page", "Need a one-page site", 999999L));
     }
 
     // ---------- role check ----------
@@ -157,7 +156,7 @@ class GigControllerTest {
         mockMvc.perform(post("/api/gigs")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(gigJson("Build a landing page", "Need a one-page site", category.getId(), "100")))
+                        .content(gigJson("Build a landing page", "Need a one-page site", category.getId())))
                 .andExpect(status().isForbidden());
 
         assertThat(gigRepository.count()).isEqualTo(before);
@@ -171,7 +170,7 @@ class GigControllerTest {
 
         mockMvc.perform(post("/api/gigs")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(gigJson("Build a landing page", "Need a one-page site", category.getId(), "100")))
+                        .content(gigJson("Build a landing page", "Need a one-page site", category.getId())))
                 .andExpect(status().isUnauthorized());
     }
 

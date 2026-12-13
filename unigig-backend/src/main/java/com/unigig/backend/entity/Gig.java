@@ -1,6 +1,5 @@
 package com.unigig.backend.entity;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -66,7 +65,4 @@ public class Gig {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
-
-    @Column(precision = 12, scale = 2)
-    private BigDecimal budget;
 }

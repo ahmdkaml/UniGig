@@ -1,6 +1,5 @@
 package com.unigig.backend.service;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -56,7 +55,6 @@ class GigServiceMyWorkTest {
                 .title("Build API")
                 .client(client)
                 .assignedFreelancer(freelancer)
-                .budget(BigDecimal.valueOf(250))
                 .status(GigStatus.IN_PROGRESS)
                 .createdAt(Instant.now())
                 .updatedAt(Instant.now())
