@@ -1,5 +1,6 @@
 package com.unigig.backend.entity;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -66,15 +67,6 @@ public class Gig {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-<<<<<<< HEAD
-=======
     @Column(precision = 12, scale = 2)
     private BigDecimal budget;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "assignee_id")
-    private User assignee;
-
-
->>>>>>> cac89e2 (UG-56: add my-work endpoint with ongoing/finished tabs and pagination)
 }

@@ -55,7 +55,7 @@ class GigServiceMyWorkTest {
                 .id(10L)
                 .title("Build API")
                 .client(client)
-                .assignee(freelancer)
+                .assignedFreelancer(freelancer)
                 .budget(BigDecimal.valueOf(250))
                 .status(GigStatus.IN_PROGRESS)
                 .createdAt(Instant.now())
@@ -63,7 +63,7 @@ class GigServiceMyWorkTest {
                 .build();
 
         Authentication auth = new UsernamePasswordAuthenticationToken(freelancer, null, List.of());
-        when(gigRepository.findByAssigneeIdAndStatusInOrderByUpdatedAtDesc(
+        when(gigRepository.findByAssignedFreelancerIdAndStatusInOrderByUpdatedAtDesc(
                 eq(5L),
                 eq(List.of(GigStatus.IN_PROGRESS, GigStatus.DELIVERED)),
                 any(Pageable.class)
@@ -74,7 +74,7 @@ class GigServiceMyWorkTest {
         assertEquals(1, result.getContent().size());
         assertEquals("Build API", result.getContent().get(0).title());
         assertEquals("Client One", result.getContent().get(0).clientName());
-        verify(gigRepository).findByAssigneeIdAndStatusInOrderByUpdatedAtDesc(
+        verify(gigRepository).findByAssignedFreelancerIdAndStatusInOrderByUpdatedAtDesc(
                 eq(5L),
                 eq(List.of(GigStatus.IN_PROGRESS, GigStatus.DELIVERED)),
                 any(Pageable.class)
@@ -86,7 +86,7 @@ class GigServiceMyWorkTest {
         User user = User.builder().id(6L).email("b@test.edu").fullName("Both Role").role(UserRole.BOTH).build();
         Authentication auth = new UsernamePasswordAuthenticationToken("b@test.edu", null, List.of());
         when(userRepository.findByEmail("b@test.edu")).thenReturn(Optional.of(user));
-        when(gigRepository.findByAssigneeIdAndStatusInOrderByUpdatedAtDesc(
+        when(gigRepository.findByAssignedFreelancerIdAndStatusInOrderByUpdatedAtDesc(
                 eq(6L),
                 eq(List.of(GigStatus.COMPLETED)),
                 any(Pageable.class)

@@ -9,10 +9,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+
 import com.unigig.backend.dto.MyWorkGigResponse;
 import com.unigig.backend.dto.CreateGigRequest;
 import com.unigig.backend.dto.GigResponse;
@@ -32,7 +31,6 @@ import lombok.RequiredArgsConstructor;
 public class GigService {
 
     private static final int PAGE_SIZE = 10;
-
     private final GigRepository gigRepository;
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
@@ -83,11 +81,6 @@ public class GigService {
         return userRepository.findByEmail(authentication.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
     }
-<<<<<<< HEAD
-}
-=======
-
-    private static final int MY_WORK_PAGE_SIZE = 10;
 
     @Transactional(readOnly = true)
     public Page<MyWorkGigResponse> getMyWork(String tab, int page, Authentication authentication) {
@@ -108,11 +101,10 @@ public class GigService {
         };
 
         int safePage = Math.max(page, 0);
-        Pageable pageable = PageRequest.of(safePage, MY_WORK_PAGE_SIZE);
+        Pageable pageable = PageRequest.of(safePage, PAGE_SIZE);
 
         return gigRepository
-                .findByAssigneeIdAndStatusInOrderByUpdatedAtDesc(user.getId(), targetStatuses, pageable)
+                .findByAssignedFreelancerIdAndStatusInOrderByUpdatedAtDesc(user.getId(), targetStatuses, pageable)
                 .map(MyWorkGigResponse::from);
     }
 }
->>>>>>> cac89e2 (UG-56: add my-work endpoint with ongoing/finished tabs and pagination)
