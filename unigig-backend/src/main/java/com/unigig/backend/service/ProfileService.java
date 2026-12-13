@@ -41,7 +41,7 @@ public class ProfileService {
     public FreelancerProfileResponse upsertProfile(String email, FreelancerProfileRequest request) {
         User user = findUserByEmail(email);
 
-        if (user.getRole() != UserRole.FREELANCER) {
+        if (user.getRole() != UserRole.FREELANCER && user.getRole() != UserRole.BOTH) {
             throw new AccessDeniedException("Only freelancers can create or update a freelancer profile");
         }
 

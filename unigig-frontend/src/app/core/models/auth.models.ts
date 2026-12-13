@@ -14,7 +14,7 @@
  * ============================================================================
  */
 
-export type UserRole = 'FREELANCER' | 'CLIENT' | 'ADMIN';
+export type UserRole = 'FREELANCER' | 'CLIENT' | 'ADMIN' | 'BOTH';
 
 export interface RegisterRequest {
   fullName: string;

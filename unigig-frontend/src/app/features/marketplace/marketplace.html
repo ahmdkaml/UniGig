@@ -13,12 +13,14 @@
           {{ totalElements() }} open gig{{ totalElements() === 1 ? '' : 's' }} found
         </p>
       }
-      <a
-        routerLink="/gigs/new"
-        class="shrink-0 rounded-full bg-[#f7f5ee] px-5 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-amber-100"
-      >
-        Post a gig <span aria-hidden="true">↗</span>
-      </a>
+      @if (canPostGig()) {
+        <a
+          routerLink="/gigs/new"
+          class="shrink-0 rounded-full bg-[#f7f5ee] px-5 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-amber-100"
+        >
+          Post a gig <span aria-hidden="true">↗</span>
+        </a>
+      }
       </div>
     </div>
   </div>
@@ -156,7 +158,7 @@
                   } @else if (threadErrors()[gig.id]) {
                     <p class="text-sm text-red-700" role="alert">{{ threadErrors()[gig.id] }}</p>
                     <button type="button" (click)="retryThreads(gig.id)" class="mt-2 text-xs font-bold text-brand-clay underline underline-offset-2">Try again</button>
-                  } @else if (threadsByGig()[gig.id].length === 0) {
+                  } @else if ((threadsByGig()[gig.id]?.length ?? 0) === 0) {
                     <p class="text-sm leading-6 text-slate-600">No conversations have started for this gig yet.</p>
                   } @else {
                     <ul class="space-y-3">

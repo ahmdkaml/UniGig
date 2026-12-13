@@ -28,7 +28,7 @@ public class ChatService {
     public List<ThreadSummaryResponse> getThreadsForGig(Long gigId, Authentication authentication) {
         User currentUser = getAuthenticatedUser(authentication);
 
-        if (currentUser.getRole() != UserRole.CLIENT) {
+        if (currentUser.getRole() != UserRole.CLIENT && currentUser.getRole() != UserRole.BOTH) {
             throw new AccessDeniedException("Only clients can view all threads on a gig");
         }
 

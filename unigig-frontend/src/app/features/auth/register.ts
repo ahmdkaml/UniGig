@@ -24,7 +24,7 @@ export class Register {
     fullName: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
-    role: ['STUDENT' as UserRole, [Validators.required]],
+    role: ['FREELANCER' as UserRole, [Validators.required]],
   });
 
   protected onSubmit(): void {

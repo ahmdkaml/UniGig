@@ -1,6 +1,5 @@
 package com.unigig.backend.dto;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 
 import com.unigig.backend.entity.Gig;

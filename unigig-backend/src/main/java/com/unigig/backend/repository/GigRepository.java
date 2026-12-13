@@ -1,6 +1,7 @@
 package com.unigig.backend.repository;
 
 import java.util.List;
+import java.util.Collection;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,7 +16,9 @@ import com.unigig.backend.entity.GigStatus;
 @Repository
 public interface GigRepository extends JpaRepository<Gig, Long> {
 
-    List<Gig> findByStatusOrderByCreatedAtDesc(GigStatus status);    List<Gig> findByStatusAndCategoryIdOrderByCreatedAtDesc(GigStatus status, Long categoryId);
+    List<Gig> findByStatusOrderByCreatedAtDesc(GigStatus status);
+
+    List<Gig> findByStatusAndCategoryIdOrderByCreatedAtDesc(GigStatus status, Long categoryId);
 
     List<Gig> findByClientIdOrderByCreatedAtDesc(Long clientId);
 
@@ -35,6 +38,12 @@ public interface GigRepository extends JpaRepository<Gig, Long> {
             @Param("status") GigStatus status,
             @Param("categoryId") Long categoryId,
             @Param("keyword") String keyword,
+            Pageable pageable
+    );
+
+    Page<Gig> findByAssignedFreelancerIdAndStatusInOrderByUpdatedAtDesc(
+            Long assignedFreelancerId,
+            Collection<GigStatus> statuses,
             Pageable pageable
     );
 }

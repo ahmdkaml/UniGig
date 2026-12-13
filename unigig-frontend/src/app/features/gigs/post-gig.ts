@@ -52,7 +52,7 @@ export class PostGig implements OnInit {
     this.gigService.postGig(payload).subscribe({
       next: (gig) => {
         this.isSubmitting.set(false);
-        this.successMessage.set(`Your gig "${gig.title}" is now open for bids.`);
+        this.successMessage.set(`Your gig "${gig.title}" is now open on the marketplace.`);
         this.form.reset();
       },
       error: (err: HttpErrorResponse) => {

@@ -28,4 +28,9 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadChildren: () => import('./features/gigs/gigs.routes').then((m) => m.GIG_ROUTES),
   },
+  {
+    path: 'dashboard',
+    canActivate: [authGuard],
+    loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
+  },
 ];

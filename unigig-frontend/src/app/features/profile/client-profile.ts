@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ClientProfileService } from '../../core/services/client-profile.service';
 import { ClientProfileResponse } from '../../core/models/client-profile.models';
+import { ApiError } from '../../core/models/api-error.model';
 
 @Component({
   selector: 'app-client-profile',
@@ -58,10 +59,11 @@ export class ClientProfile implements OnInit {
         },
         error: (error: HttpErrorResponse) => {
           this.isSaving.set(false);
+          const apiError = error.error as ApiError | undefined;
           this.errorMessage.set(
             error.status === 403
               ? 'Only client accounts can update this profile.'
-              : error.error?.message || 'Could not save your profile. Please try again.'
+              : apiError?.message || 'Could not save your profile. Please try again.'
           );
         },
       });
@@ -75,8 +77,9 @@ export class ClientProfile implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.isLoading.set(false);
+        const apiError = error.error as ApiError | undefined;
         this.errorMessage.set(
-          error.error?.message || 'Could not load your profile. Please refresh and try again.'
+          apiError?.message || 'Could not load your profile. Please refresh and try again.'
         );
       },
     });
