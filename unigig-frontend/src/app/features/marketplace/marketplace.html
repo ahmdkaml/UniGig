@@ -138,6 +138,12 @@
             <span>Posted by <strong class="font-medium text-slate-700">{{ gig.clientName || 'Client' }}</strong></span>
           </div>
 
+          @if (canDiscuss(gig)) {
+            <button type="button" (click)="startConversation(gig.id)" [disabled]="starting() !== null"
+              class="mt-4 rounded-full bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-brand-clay disabled:opacity-50">
+              {{ starting() === gig.id ? 'Opening…' : 'Discuss gig' }}
+            </button>
+          }
           @if (isOwnGig(gig)) {
             <div class="mt-4 border-t border-slate-100 pt-3">
               <button
@@ -169,6 +175,7 @@
                               <p class="truncate text-sm font-bold text-slate-900">{{ thread.freelancerName }}</p>
                               <p class="mt-1 text-xs text-slate-500">Updated {{ thread.updatedAt | date: 'mediumDate' }}</p>
                             </div>
+                            <a routerLink="/chat" [queryParams]="{ thread: thread.id }" class="text-xs font-bold text-brand-clay underline">Open chat</a>
                             <span
                               class="shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] font-bold"
                               [class.bg-emerald-100]="thread.status === 'OPEN'"

@@ -25,6 +25,8 @@ import java.time.Instant;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import org.springframework.http.MediaType;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -178,5 +180,32 @@ class ChatControllerTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
+    }
+    @Test
+    void participantsCanExchangeMessages() throws Exception {
+        String freelancer = "Bearer " + jwtService.generateToken(freelancerOne);
+        String client = "Bearer " + jwtService.generateToken(ownerClient);
+        mockMvc.perform(post("/api/gigs/{id}/threads", gig.getId())
+                        .header("Authorization", freelancer))
+                .andExpect(status().isOk());
+        long threadId = chatThreadRepository.findByGigIdAndFreelancerId(gig.getId(), freelancerOne.getId())
+                .orElseThrow().getId();
+
+        mockMvc.perform(post("/api/threads/{id}/messages", threadId)
+                        .header("Authorization", freelancer)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"body\":\"Hello client\"}"))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/api/threads/{id}/messages", threadId)
+                        .header("Authorization", client)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"body\":\"Hello freelancer\"}"))
+                .andExpect(status().isCreated());
+        mockMvc.perform(get("/api/threads/{id}/messages", threadId)
+                        .header("Authorization", client))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].body").value("Hello client"))
+                .andExpect(jsonPath("$[1].body").value("Hello freelancer"));
     }
 }

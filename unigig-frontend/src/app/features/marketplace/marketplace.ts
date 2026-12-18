@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { ChatService } from '../../core/services/chat.service';
 import { GigService } from '../../core/services/gig.service';
@@ -14,6 +14,8 @@ import { Category, GigResponse } from '../../core/models/gig.models';
   templateUrl: './marketplace.html',
 })
 export class Marketplace implements OnInit {
+  private readonly router = inject(Router);
+  protected readonly starting = signal<number | null>(null);
   private readonly fb = inject(FormBuilder);
   private readonly gigService = inject(GigService);
   private readonly chatService = inject(ChatService);
@@ -104,6 +106,26 @@ export class Marketplace implements OnInit {
     if (!this.isLastPage()) {
       this.loadGigs(this.currentPage() + 1);
     }
+  }
+
+  protected canDiscuss(gig: GigResponse): boolean {
+    const role = this.authService.currentUser()?.role;
+    return !this.isOwnGig(gig) && (role === 'FREELANCER' || role === 'BOTH');
+  }
+
+  protected startConversation(id: number): void {
+    if (this.starting() !== null) return;
+    this.starting.set(id);
+    this.chatService.startThread(id).subscribe({
+      next: (thread) => {
+        this.starting.set(null);
+        this.router.navigate(['/chat'], { queryParams: { thread: thread.id } });
+      },
+      error: () => {
+        this.starting.set(null);
+        this.errorMessage.set('Could not start the conversation. Please try again.');
+      },
+    });
   }
 
   protected isOwnGig(gig: GigResponse): boolean {
