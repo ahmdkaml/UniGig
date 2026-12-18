@@ -1,14 +1,12 @@
 package com.unigig.backend.controller;
 
-import com.unigig.backend.dto.ThreadSummaryResponse;
+import com.unigig.backend.dto.*;
 import com.unigig.backend.service.ChatService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -16,13 +14,32 @@ import java.util.List;
 @RequestMapping("/api")
 @RequiredArgsConstructor
 public class ChatController {
-
     private final ChatService chatService;
 
     @GetMapping("/gigs/{gigId}/threads")
-    public ResponseEntity<List<ThreadSummaryResponse>> getThreadsForGig(
-            @PathVariable Long gigId,
-            Authentication authentication) {
-        return ResponseEntity.ok(chatService.getThreadsForGig(gigId, authentication));
+    public List<ThreadSummaryResponse> getThreadsForGig(@PathVariable Long gigId, Authentication auth) {
+        return chatService.getThreadsForGig(gigId, auth);
+    }
+
+    @PostMapping("/gigs/{gigId}/threads")
+    public ThreadSummaryResponse startThread(@PathVariable Long gigId, Authentication auth) {
+        return chatService.startThread(gigId, auth);
+    }
+
+    @GetMapping("/threads")
+    public List<ThreadSummaryResponse> getMyThreads(Authentication auth) {
+        return chatService.getMyThreads(auth);
+    }
+
+    @GetMapping("/threads/{threadId}/messages")
+    public List<MessageResponse> getMessages(@PathVariable Long threadId, Authentication auth) {
+        return chatService.getMessages(threadId, auth);
+    }
+
+    @PostMapping("/threads/{threadId}/messages")
+    @ResponseStatus(HttpStatus.CREATED)
+    public MessageResponse sendMessage(@PathVariable Long threadId, @Valid @RequestBody MessageRequest request,
+                                       Authentication auth) {
+        return chatService.sendMessage(threadId, request.body(), auth);
     }
 }

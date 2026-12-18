@@ -17,3 +17,12 @@ export interface ThreadSummaryResponse {
   status: ThreadStatus;
   updatedAt: string;
 }
+
+export interface MessageRequest { body: string; }
+
+export interface MessageResponse {
+  id: number;
+  senderId: number;
+  body: string;
+  createdAt: string;
+}

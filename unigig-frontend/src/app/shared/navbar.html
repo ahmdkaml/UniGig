@@ -28,6 +28,7 @@
         @if (authService.currentUser()?.role === 'FREELANCER' || authService.currentUser()?.role === 'BOTH') {
           <a routerLink="/dashboard/my-work" class="rounded-full px-3 py-2.5 text-slate-600 transition hover:bg-white hover:text-slate-900 sm:px-4">My Work</a>
         }
+        <a routerLink="/chat" class="rounded-full px-3 py-2.5 text-slate-600 hover:bg-white sm:px-4">Messages</a>
         <a routerLink="/profile" class="rounded-full px-3 py-2.5 text-slate-600 transition hover:bg-white hover:text-slate-900 sm:px-4">
           My Profile
         </a>

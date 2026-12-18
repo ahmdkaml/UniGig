@@ -9,6 +9,11 @@ export const routes: Routes = [
     component: Home,
   },
   {
+    path: 'chat',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/chat/chat').then((m) => m.Chat),
+  },
+  {
     path: 'marketplace',
     canActivate: [authGuard],
     loadChildren: () =>

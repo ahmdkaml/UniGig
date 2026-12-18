@@ -22,6 +22,10 @@ public interface GigRepository extends JpaRepository<Gig, Long> {
 
     List<Gig> findByClientIdOrderByCreatedAtDesc(Long clientId);
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT g FROM Gig g WHERE g.id = :id")
+    java.util.Optional<Gig> findByIdForUpdate(@Param("id") Long id);
+
     @Query("""
             SELECT g
             FROM Gig g
