@@ -72,6 +72,36 @@ export class Chat implements OnInit {
     return thread.clientId === this.auth.currentUser()?.userId ? thread.freelancerName : thread.clientName;
   }
 
+  protected canAssign(thread: ThreadSummaryResponse): boolean {
+    return thread.clientId === this.auth.currentUser()?.userId && thread.gigStatus === 'OPEN';
+  }
+
+  protected canReopen(thread: ThreadSummaryResponse): boolean {
+    const id = this.auth.currentUser()?.userId;
+    return thread.gigStatus === 'IN_PROGRESS' && thread.assignedFreelancerId === thread.freelancerId
+      && (id === thread.clientId || id === thread.freelancerId);
+  }
+
+  protected changeAssignment(reopen: boolean): void {
+    const thread = this.selected();
+    if (!thread || this.sending()) return;
+    this.sending.set(true);
+    this.error.set('');
+    const action = reopen ? this.chat.reopen(thread.gigId, thread.id) : this.chat.assign(thread.gigId, thread.id);
+    action.pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: (updated) => {
+        this.threads.update((items) => items.map((item) => item.gigId === updated.gigId
+          ? { ...item, gigStatus: updated.gigStatus, assignedFreelancerId: updated.assignedFreelancerId } : item));
+        if (this.selected()?.id === updated.id) this.selected.set(updated);
+        this.sending.set(false);
+      },
+      error: () => {
+        this.sending.set(false);
+        this.error.set('Could not update the assignment. Refresh the page and try again.');
+      },
+    });
+  }
+
   protected send(): void {
     const thread = this.selected();
     const body = this.form.getRawValue().body.trim();

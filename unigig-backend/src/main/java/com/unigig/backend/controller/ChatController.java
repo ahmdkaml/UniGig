@@ -26,6 +26,15 @@ public class ChatController {
         return chatService.startThread(gigId, auth);
     }
 
+    @PostMapping("/gigs/{gigId}/threads/{threadId}/assign")
+    public ThreadSummaryResponse assign(@PathVariable Long gigId, @PathVariable Long threadId, Authentication auth) {
+        return chatService.assign(gigId, threadId, auth);
+    }
+
+    @PostMapping("/gigs/{gigId}/threads/{threadId}/reopen")
+    public ThreadSummaryResponse reopen(@PathVariable Long gigId, @PathVariable Long threadId, Authentication auth) {
+        return chatService.reopen(gigId, threadId, auth);
+    }
     @GetMapping("/threads")
     public List<ThreadSummaryResponse> getMyThreads(Authentication auth) {
         return chatService.getMyThreads(auth);

@@ -208,4 +208,30 @@ class ChatControllerTest {
                 .andExpect(jsonPath("$[0].body").value("Hello client"))
                 .andExpect(jsonPath("$[1].body").value("Hello freelancer"));
     }
+    @Test
+    void ownerCanAssignAndFreelancerCanStepDown() throws Exception {
+        ChatThread thread = chatThreadRepository.saveAndFlush(ChatThread.builder()
+                .gig(gig).freelancer(freelancerOne).freelancerName(freelancerOne.getFullName()).build());
+        String client = "Bearer " + jwtService.generateToken(ownerClient);
+        String freelancer = "Bearer " + jwtService.generateToken(freelancerOne);
+        String other = "Bearer " + jwtService.generateToken(otherClient);
+        String path = "/api/gigs/{gigId}/threads/{threadId}";
+
+        mockMvc.perform(post(path + "/assign", gig.getId(), thread.getId())
+                        .header("Authorization", other))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post(path + "/assign", gig.getId(), thread.getId())
+                        .header("Authorization", client))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gigStatus").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.assignedFreelancerId").value(freelancerOne.getId()));
+        mockMvc.perform(post(path + "/assign", gig.getId(), thread.getId())
+                        .header("Authorization", client))
+                .andExpect(status().isConflict());
+        mockMvc.perform(post(path + "/reopen", gig.getId(), thread.getId())
+                        .header("Authorization", freelancer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gigStatus").value("OPEN"))
+                .andExpect(jsonPath("$.assignedFreelancerId").isEmpty());
+    }
 }

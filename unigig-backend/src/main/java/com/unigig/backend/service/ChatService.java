@@ -73,7 +73,8 @@ public class ChatService {
     public MessageResponse sendMessage(Long threadId, String body, Authentication authentication) {
         User user = currentUser(authentication);
         ChatThread thread = participant(threadId, authentication);
-        if (thread.getStatus() != ThreadStatus.OPEN) {
+        if (thread.getStatus() != ThreadStatus.OPEN || thread.getGig().getStatus() == GigStatus.COMPLETED
+                || thread.getGig().getStatus() == GigStatus.CANCELED) {
             throw new IllegalStateException("This conversation is closed");
         }
         ChatMessage message = new ChatMessage();
@@ -84,6 +85,53 @@ public class ChatService {
         return MessageResponse.from(messages.save(message));
     }
 
+    @Transactional
+    public ThreadSummaryResponse assign(Long gigId, Long threadId, Authentication authentication) {
+        User user = currentUser(authentication);
+        Gig gig = lockedGig(gigId);
+        if (!gig.getClient().getId().equals(user.getId())) {
+            throw new AccessDeniedException("You do not own this gig");
+        }
+        if (gig.getStatus() != GigStatus.OPEN) {
+            throw new IllegalStateException("Only open gigs can be assigned");
+        }
+        ChatThread thread = threads.findById(threadId)
+                .orElseThrow(() -> new EntityNotFoundException("Conversation not found"));
+        User freelancer = thread.getFreelancer();
+        if (!thread.getGig().getId().equals(gigId) || freelancer.getId().equals(user.getId())
+                || (freelancer.getRole() != UserRole.FREELANCER && freelancer.getRole() != UserRole.BOTH)) {
+            throw new IllegalStateException("Choose a freelancer from this gig's conversations");
+        }
+        gig.setAssignedFreelancer(freelancer);
+        gig.setStatus(GigStatus.IN_PROGRESS);
+        return ThreadSummaryResponse.from(thread);
+    }
+
+    @Transactional
+    public ThreadSummaryResponse reopen(Long gigId, Long threadId, Authentication authentication) {
+        User user = currentUser(authentication);
+        Gig gig = lockedGig(gigId);
+        if (!gig.getClient().getId().equals(user.getId())
+                && (gig.getAssignedFreelancer() == null || !gig.getAssignedFreelancer().getId().equals(user.getId()))) {
+            throw new AccessDeniedException("Only the client or assigned freelancer can reopen this gig");
+        }
+        if (gig.getStatus() != GigStatus.IN_PROGRESS || gig.getAssignedFreelancer() == null) {
+            throw new IllegalStateException("Only assigned gigs in progress can be reopened");
+        }
+        ChatThread thread = threads.findById(threadId)
+                .orElseThrow(() -> new EntityNotFoundException("Conversation not found"));
+        if (!thread.getGig().getId().equals(gigId)
+                || !thread.getFreelancer().getId().equals(gig.getAssignedFreelancer().getId())) {
+            throw new IllegalStateException("Choose the assigned freelancer's conversation");
+        }
+        gig.setAssignedFreelancer(null);
+        gig.setStatus(GigStatus.OPEN);
+        return ThreadSummaryResponse.from(thread);
+    }
+
+    private Gig lockedGig(Long id) {
+        return gigs.findByIdForUpdate(id).orElseThrow(() -> new EntityNotFoundException("Gig not found"));
+    }
     private ChatThread participant(Long threadId, Authentication authentication) {
         User user = currentUser(authentication);
         ChatThread thread = threads.findById(threadId)

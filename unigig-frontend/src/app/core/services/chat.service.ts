@@ -19,6 +19,14 @@ export class ChatService {
     return this.http.post<ThreadSummaryResponse>(`/api/gigs/${gigId}/threads`, {});
   }
 
+  assign(gigId: number, threadId: number): Observable<ThreadSummaryResponse> {
+    return this.http.post<ThreadSummaryResponse>(`/api/gigs/${gigId}/threads/${threadId}/assign`, {});
+  }
+
+  reopen(gigId: number, threadId: number): Observable<ThreadSummaryResponse> {
+    return this.http.post<ThreadSummaryResponse>(`/api/gigs/${gigId}/threads/${threadId}/reopen`, {});
+  }
+
   getMessages(id: number): Observable<MessageResponse[]> {
     return this.http.get<MessageResponse[]>(`/api/threads/${id}/messages`);
   }
