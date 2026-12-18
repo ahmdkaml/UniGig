@@ -18,6 +18,8 @@ export type GigStatus = 'OPEN' | 'IN_PROGRESS' | 'DELIVERED' | 'COMPLETED' | 'CA
 
 export type MyWorkTab = 'ongoing' | 'finished';
 
+export type ClientGigStatusFilter = GigStatus | 'ALL';
+
 export interface Category {
   id: number;
   name: string;
@@ -53,6 +55,15 @@ export interface MyWorkGigResponse {
   clientName: string | null;
   status: GigStatus;
   lastStatusChangeAt: string | null;
+}
+
+export interface ClientGigResponse {
+  id: number;
+  title: string;
+  categoryName: string | null;
+  status: GigStatus;
+  assigneeName: string | null;
+  createdAt: string;
 }
 
 export interface PageResponse<T> {

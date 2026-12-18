@@ -3,6 +3,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   Category,
+  ClientGigResponse,
+  ClientGigStatusFilter,
   GigRequest,
   GigResponse,
   GigSearchParams,
@@ -48,4 +50,16 @@ export class GigService {
     return this.http.get<PageResponse<MyWorkGigResponse>>(`${this.baseUrl}/my-work`, { params });
   }
 
+  getMyGigs(
+    status: ClientGigStatusFilter = 'ALL',
+    page = 0,
+  ): Observable<PageResponse<ClientGigResponse>> {
+    let params = new HttpParams().set('page', String(Math.max(page, 0)));
+
+    if (status !== 'ALL') {
+      params = params.set('status', status);
+    }
+
+    return this.http.get<PageResponse<ClientGigResponse>>(`${this.baseUrl}/mine`, { params });
+  }
 }

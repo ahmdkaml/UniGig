@@ -25,6 +25,9 @@
     <div class="flex items-center gap-1.5 text-xs font-semibold sm:gap-2 sm:text-sm">
       @if (authService.isAuthenticated()) {
         <a routerLink="/marketplace" class="rounded-full px-3 py-2.5 text-slate-600 transition hover:bg-white hover:text-slate-900 sm:px-4">Explore gigs</a>
+        @if (authService.currentUser()?.role === 'CLIENT' || authService.currentUser()?.role === 'BOTH') {
+          <a routerLink="/dashboard/client" class="rounded-full px-3 py-2.5 text-slate-600 transition hover:bg-white hover:text-slate-900 sm:px-4">My Gigs</a>
+        }
         @if (authService.currentUser()?.role === 'FREELANCER' || authService.currentUser()?.role === 'BOTH') {
           <a routerLink="/dashboard/my-work" class="rounded-full px-3 py-2.5 text-slate-600 transition hover:bg-white hover:text-slate-900 sm:px-4">My Work</a>
         }

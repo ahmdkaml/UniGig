@@ -1,0 +1,153 @@
+<section class="space-y-7 py-2">
+  <div class="relative isolate overflow-hidden rounded-[1.75rem] bg-slate-900 px-6 py-7 text-white shadow-lg shadow-slate-900/10 sm:px-9 sm:py-9">
+    <div class="absolute -right-12 -top-20 -z-10 h-56 w-56 rounded-full bg-brand-clay/30 blur-2xl"></div>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-bold tracking-[0.18em] text-amber-200 uppercase">Gigs you posted</p>
+        <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">My Gigs</h1>
+        <p class="mt-2 text-sm text-slate-200">Follow progress, see who is working on each gig, and review deliveries.</p>
+      </div>
+      <div class="flex flex-col items-start gap-3 sm:items-end">
+        @if (!isLoading() && !accessDenied() && !errorMessage()) {
+          <p class="text-sm text-slate-200">
+            {{ totalElements() }} gig{{ totalElements() === 1 ? '' : 's' }}
+          </p>
+        }
+        <a
+          routerLink="/gigs/new"
+          class="inline-flex rounded-full bg-brand-clay px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white hover:text-slate-900"
+        >
+          Post a gig
+        </a>
+      </div>
+    </div>
+  </div>
+
+  @if (!accessDenied()) {
+    <form [formGroup]="filterForm" class="flex flex-wrap items-center gap-3">
+      <label for="status-filter" class="text-sm font-semibold text-slate-700">Filter by status</label>
+      <select
+        id="status-filter"
+        formControlName="status"
+        class="rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm focus:border-brand-clay focus:outline-none"
+      >
+        @for (option of statusOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </form>
+  }
+
+  @if (errorMessage()) {
+    <div class="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-medium text-red-700" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="space-y-3 rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="h-14 animate-pulse rounded-xl bg-slate-100"></div>
+      }
+    </div>
+  }
+
+  @if (!isLoading() && !accessDenied() && !errorMessage() && gigs().length === 0) {
+    <div class="rounded-[1.5rem] border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
+      @if (isFiltered()) {
+        <h2 class="text-base font-semibold text-slate-900">No gigs match this status.</h2>
+        <p class="mt-1 text-sm text-slate-500">Try a different status filter to see your other gigs.</p>
+      } @else {
+        <h2 class="text-base font-semibold text-slate-900">You haven't posted any gigs yet.</h2>
+        <p class="mt-1 text-sm text-slate-500">Post your first campus gig and it will show up here.</p>
+        <a
+          routerLink="/gigs/new"
+          class="mt-5 inline-flex rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-clay"
+        >
+          Post a gig
+        </a>
+      }
+    </div>
+  }
+
+  @if (!isLoading() && !accessDenied() && gigs().length > 0) {
+    <div class="overflow-x-auto rounded-[1.5rem] border border-slate-200 bg-white shadow-sm">
+      <table class="w-full border-collapse text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-bold tracking-wider text-slate-500 uppercase">
+          <tr>
+            <th class="px-6 py-4">Title</th>
+            <th class="px-6 py-4">Category</th>
+            <th class="px-6 py-4">Status</th>
+            <th class="px-6 py-4">Assignee</th>
+            <th class="px-6 py-4">Created</th>
+            <th class="px-6 py-4">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (gig of gigs(); track gig.id) {
+            <tr class="transition hover:bg-slate-50/70">
+              <td class="px-6 py-4 font-semibold text-slate-900">
+                <a [routerLink]="['/gigs', gig.id]" class="underline decoration-slate-300 underline-offset-4 transition hover:text-brand-clay">
+                  {{ gig.title }}
+                </a>
+              </td>
+              <td class="px-6 py-4 text-slate-700">{{ gig.categoryName || '-' }}</td>
+              <td class="px-6 py-4">
+                <span
+                  class="inline-flex rounded-full px-3 py-1 text-xs font-bold"
+                  [class.bg-slate-100]="gig.status === 'OPEN'"
+                  [class.text-slate-700]="gig.status === 'OPEN' || gig.status === 'COMPLETED' || gig.status === 'CANCELED'"
+                  [class.bg-[#dce6d8]]="gig.status === 'IN_PROGRESS'"
+                  [class.text-slate-800]="gig.status === 'IN_PROGRESS'"
+                  [class.bg-[#ead3a2]]="gig.status === 'DELIVERED'"
+                  [class.text-slate-900]="gig.status === 'DELIVERED'"
+                  [class.bg-slate-200]="gig.status === 'COMPLETED'"
+                  [class.bg-red-100]="gig.status === 'CANCELED'"
+                >
+                  {{ statusLabel(gig.status) }}
+                </span>
+              </td>
+              <td class="px-6 py-4 text-slate-700">{{ gig.assigneeName || 'Unassigned' }}</td>
+              <td class="px-6 py-4 text-slate-600">{{ gig.createdAt | date: 'mediumDate' }}</td>
+              <td class="px-6 py-4">
+                @if (gig.status === 'DELIVERED') {
+                  <a
+                    [routerLink]="['/gigs', gig.id, 'delivery']"
+                    [queryParams]="{ mode: 'review' }"
+                    class="rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-brand-clay"
+                  >
+                    Review delivery
+                  </a>
+                } @else {
+                  <span class="text-xs text-slate-400">-</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!isLoading() && !accessDenied() && totalPages() > 1) {
+    <div class="flex items-center justify-between border-t border-slate-200 pt-4">
+      <button
+        type="button"
+        (click)="goToPreviousPage()"
+        [disabled]="isFirstPage()"
+        class="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        Previous
+      </button>
+      <span class="text-sm text-slate-600">Page {{ currentPage() + 1 }} of {{ totalPages() }}</span>
+      <button
+        type="button"
+        (click)="goToNextPage()"
+        [disabled]="isLastPage()"
+        class="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        Next
+      </button>
+    </div>
+  }
+</section>
