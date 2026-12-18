@@ -1,5 +1,8 @@
 package com.unigig.backend.service;
 
+import java.util.List;
+import java.util.Locale;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -9,12 +12,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.data.domain.Sort;
 
-import java.util.List;
-
-import com.unigig.backend.dto.MyWorkGigResponse;
+import com.unigig.backend.dto.ClientGigResponse;
 import com.unigig.backend.dto.CreateGigRequest;
 import com.unigig.backend.dto.GigResponse;
+import com.unigig.backend.dto.MyWorkGigResponse;
 import com.unigig.backend.entity.Category;
 import com.unigig.backend.entity.Gig;
 import com.unigig.backend.entity.GigStatus;
@@ -106,5 +109,41 @@ public class GigService {
         return gigRepository
                 .findByAssignedFreelancerIdAndStatusInOrderByUpdatedAtDesc(user.getId(), targetStatuses, pageable)
                 .map(MyWorkGigResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ClientGigResponse> getMyGigs(String status, int page, Authentication authentication) {
+        User user = resolveAuthenticatedUser(authentication);
+
+        if (user.getRole() != UserRole.CLIENT && user.getRole() != UserRole.BOTH) {
+            throw new AccessDeniedException("Only clients or users with both roles can view their gigs");
+        }
+
+        GigStatus statusFilter = parseStatusFilter(status);
+        Pageable pageable = PageRequest.of(
+                Math.max(page, 0),
+                PAGE_SIZE,
+                Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))
+        );
+
+        Page<Gig> gigs = (statusFilter == null)
+                ? gigRepository.findByClientId(user.getId(), pageable)
+                : gigRepository.findByClientIdAndStatus(user.getId(), statusFilter, pageable);
+
+        return gigs.map(ClientGigResponse::from);
+    }
+
+    private GigStatus parseStatusFilter(String status) {
+        if (status == null || status.isBlank()) {
+            return null;
+        }
+        try {
+            return GigStatus.valueOf(status.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid status parameter. Expected one of: OPEN, IN_PROGRESS, DELIVERED, COMPLETED, CANCELED"
+            );
+        }
     }
 }
