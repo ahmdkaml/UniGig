@@ -1,0 +1,8 @@
+.git
+**/node_modules
+**/dist
+**/target
+**/.angular
+**/.env
+**/.env.*
+**/application-local.properties
