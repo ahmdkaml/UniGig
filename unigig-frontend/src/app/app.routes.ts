@@ -9,6 +9,11 @@ export const routes: Routes = [
     component: Home,
   },
   {
+    path: 'chat',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/chat/chat').then((m) => m.Chat),
+  },
+  {
     path: 'marketplace',
     canActivate: [authGuard],
     loadChildren: () =>
@@ -27,5 +32,10 @@ export const routes: Routes = [
     path: 'gigs',
     canActivate: [authGuard],
     loadChildren: () => import('./features/gigs/gigs.routes').then((m) => m.GIG_ROUTES),
+  },
+  {
+    path: 'dashboard',
+    canActivate: [authGuard],
+    loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
   },
 ];

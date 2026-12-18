@@ -6,6 +6,8 @@ import {
   GigRequest,
   GigResponse,
   GigSearchParams,
+  MyWorkGigResponse,
+  MyWorkTab,
   PageResponse,
 } from '../models/gig.models';
 
@@ -36,5 +38,17 @@ export class GigService {
 
   getCategories(): Observable<Category[]> {
     return this.http.get<Category[]>(this.categoriesUrl);
+  }
+
+  getMyWork(tab: MyWorkTab = 'ongoing', page = 0): Observable<PageResponse<MyWorkGigResponse>> {
+    const params = new HttpParams()
+      .set('tab', tab)
+      .set('page', String(Math.max(page, 0)));
+
+    return this.http.get<PageResponse<MyWorkGigResponse>>(`${this.baseUrl}/my-work`, { params });
+  }
+
+  deliverWork(gigId: number): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${gigId}/deliver`, {});
   }
 }

@@ -1,6 +1,7 @@
 package com.unigig.backend.repository;
 
 import java.util.List;
+import java.util.Collection;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +22,10 @@ public interface GigRepository extends JpaRepository<Gig, Long> {
 
     List<Gig> findByClientIdOrderByCreatedAtDesc(Long clientId);
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT g FROM Gig g WHERE g.id = :id")
+    java.util.Optional<Gig> findByIdForUpdate(@Param("id") Long id);
+
     @Query("""
             SELECT g
             FROM Gig g
@@ -37,6 +42,12 @@ public interface GigRepository extends JpaRepository<Gig, Long> {
             @Param("status") GigStatus status,
             @Param("categoryId") Long categoryId,
             @Param("keyword") String keyword,
+            Pageable pageable
+    );
+
+    Page<Gig> findByAssignedFreelancerIdAndStatusInOrderByUpdatedAtDesc(
+            Long assignedFreelancerId,
+            Collection<GigStatus> statuses,
             Pageable pageable
     );
 }

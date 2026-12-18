@@ -1,0 +1,103 @@
+<section class="mx-auto mt-5 max-w-4xl overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-lg shadow-slate-900/5">
+  <div class="relative isolate overflow-hidden bg-slate-900 px-6 py-7 text-white sm:px-9 sm:py-8">
+    <div class="absolute -right-10 -top-20 -z-10 h-48 w-48 rounded-full bg-brand-clay/30 blur-2xl"></div>
+    <p class="text-xs font-bold tracking-[0.18em] text-amber-200 uppercase">Your UniGig account</p>
+    <h1 class="mt-2 text-3xl font-semibold tracking-tight">Client profile</h1>
+    <p class="mt-2 max-w-xl text-sm leading-6 text-slate-200">
+      Keep your contact name up to date for the projects you post on campus.
+    </p>
+  </div>
+
+  <div class="p-6 sm:p-9">
+    @if (isLoading()) {
+      <div class="h-28 animate-pulse rounded-2xl bg-slate-100"></div>
+    } @else if (profile(); as currentProfile) {
+      @if (successMessage()) {
+        <p class="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" role="status">
+          {{ successMessage() }}
+        </p>
+      }
+      @if (errorMessage()) {
+        <p class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert">
+          {{ errorMessage() }}
+        </p>
+      }
+
+      @if (isEditing()) {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="max-w-xl space-y-5">
+          <div>
+            <label for="client-full-name" class="block text-sm font-semibold text-slate-800">Full name</label>
+            <input
+              id="client-full-name"
+              type="text"
+              formControlName="fullName"
+              maxlength="100"
+              autocomplete="name"
+              class="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:outline-none"
+            />
+            @if (form.controls.fullName.touched && form.controls.fullName.hasError('required')) {
+              <p class="mt-1.5 text-xs text-red-700">Please enter your name.</p>
+            }
+          </div>
+
+          <div>
+            <p class="text-sm font-semibold text-slate-800">Email address</p>
+            <p class="mt-2 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-600">{{ currentProfile.email }}</p>
+            <p class="mt-1.5 text-xs text-slate-500">Email is used to sign in and cannot be changed here.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button
+              type="submit"
+              [disabled]="form.invalid || isSaving()"
+              class="rounded-full bg-brand-clay px-5 py-3 text-sm font-bold text-white transition hover:bg-[#a94e31] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {{ isSaving() ? 'Saving…' : 'Save changes' }}
+            </button>
+            <button
+              type="button"
+              (click)="cancelEdit()"
+              [disabled]="isSaving()"
+              class="rounded-full border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      } @else {
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[#e8e9df] text-xl font-bold tracking-tight text-slate-900">
+            {{ currentProfile.fullName.charAt(0).toUpperCase() }}
+          </div>
+          <div class="grid flex-1 gap-6 sm:grid-cols-2">
+            <div>
+              <p class="text-xs font-bold tracking-[0.14em] text-slate-500 uppercase">Full name</p>
+              <p class="mt-2 text-lg font-semibold text-slate-900">{{ currentProfile.fullName }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-bold tracking-[0.14em] text-slate-500 uppercase">Email address</p>
+              <p class="mt-2 break-all text-base text-slate-700">{{ currentProfile.email }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-bold tracking-[0.14em] text-slate-500 uppercase">Account type</p>
+              <p class="mt-2 inline-flex rounded-full bg-[#e8e9df] px-3 py-1 text-xs font-bold text-slate-700">{{ currentProfile.role }}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="enableEdit()"
+            class="shrink-0 rounded-full bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-clay"
+          >
+            Edit profile
+          </button>
+        </div>
+      }
+    } @else {
+      @if (errorMessage()) {
+        <p class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert">
+          {{ errorMessage() }}
+        </p>
+      }
+    }
+  </div>
+</section>

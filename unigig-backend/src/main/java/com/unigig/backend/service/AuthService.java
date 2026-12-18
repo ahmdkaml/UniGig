@@ -1,16 +1,20 @@
 package com.unigig.backend.service;
 
-import com.unigig.backend.dto.AuthResponse;
-import com.unigig.backend.dto.LoginRequest;
-import com.unigig.backend.dto.RegisterRequest;
-import com.unigig.backend.entity.User;
-import com.unigig.backend.repository.UserRepository;
-import com.unigig.backend.security.JwtService;
-import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.unigig.backend.dto.AuthResponse;
+import com.unigig.backend.dto.LoginRequest;
+import com.unigig.backend.dto.RegisterRequest;
+import com.unigig.backend.entity.User;
+import com.unigig.backend.entity.UserRole;
+import com.unigig.backend.repository.UserRepository;
+import com.unigig.backend.security.JwtService;
+
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +27,10 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         String normalizedEmail = request.email().trim().toLowerCase();
+
+        if (request.role() == UserRole.ADMIN) {
+            throw new AccessDeniedException("Admin accounts cannot be created through registration");
+        }
 
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new IllegalStateException("Email is already registered");

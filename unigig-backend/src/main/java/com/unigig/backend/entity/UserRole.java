@@ -2,5 +2,7 @@ package com.unigig.backend.entity;
 
 public enum UserRole {
     FREELANCER,
-    CLIENT
+    CLIENT,
+    ADMIN,
+    BOTH
 }
