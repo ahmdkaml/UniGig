@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { DeliveryService } from '../../core/services/delivery.service';
 import { ChatService } from '../../core/services/chat.service';
 import { GigService } from '../../core/services/gig.service';
 import { ThreadSummaryResponse } from '../../core/models/chat.models';
@@ -18,6 +19,8 @@ export class Marketplace implements OnInit {
   protected readonly starting = signal<number | null>(null);
   private readonly fb = inject(FormBuilder);
   private readonly gigService = inject(GigService);
+  private readonly deliveryService = inject(DeliveryService);
+  protected readonly canceling = signal<number | null>(null);
   private readonly chatService = inject(ChatService);
   protected readonly authService = inject(AuthService);
 
@@ -106,6 +109,15 @@ export class Marketplace implements OnInit {
     if (!this.isLastPage()) {
       this.loadGigs(this.currentPage() + 1);
     }
+  }
+
+  protected cancelGig(id: number): void {
+    if (this.canceling() !== null || !window.confirm('Cancel this open gig?')) return;
+    this.canceling.set(id);
+    this.deliveryService.cancel(id).subscribe({
+      next: () => { this.canceling.set(null); this.loadGigs(this.currentPage()); },
+      error: () => { this.canceling.set(null); this.errorMessage.set('Could not cancel this gig.'); },
+    });
   }
 
   protected canDiscuss(gig: GigResponse): boolean {

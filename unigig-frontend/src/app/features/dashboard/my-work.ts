@@ -24,7 +24,6 @@ export class MyWork implements OnInit {
   protected readonly isLoading = signal(false);
   protected readonly accessDenied = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
-  protected readonly deliveringGigId = signal<number | null>(null);
 
   ngOnInit(): void {
     this.loadPage(0);
@@ -69,25 +68,6 @@ export class MyWork implements OnInit {
         } else {
           this.errorMessage.set(apiError?.message || 'Failed to load your work items.');
         }
-      },
-    });
-  }
-
-  protected deliverWork(gigId: number): void {
-    if (this.deliveringGigId() !== null) return;
-
-    this.deliveringGigId.set(gigId);
-    this.errorMessage.set(null);
-
-    this.gigService.deliverWork(gigId).subscribe({
-      next: () => {
-        this.deliveringGigId.set(null);
-        this.loadPage(this.currentPage());
-      },
-      error: (err: HttpErrorResponse) => {
-        this.deliveringGigId.set(null);
-        const apiError = err.error as ApiError | undefined;
-        this.errorMessage.set(apiError?.message || 'Failed to deliver work.');
       },
     });
   }

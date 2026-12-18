@@ -48,7 +48,4 @@ export class GigService {
     return this.http.get<PageResponse<MyWorkGigResponse>>(`${this.baseUrl}/my-work`, { params });
   }
 
-  deliverWork(gigId: number): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/${gigId}/deliver`, {});
-  }
 }

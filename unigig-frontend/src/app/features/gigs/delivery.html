@@ -1,0 +1,60 @@
+<section class="mx-auto max-w-2xl space-y-5 rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+  <h1 class="text-2xl font-semibold text-slate-900">{{ reviewing ? 'Review delivery' : 'Deliver work' }}</h1>
+  @if (error()) {
+    <p role="alert" class="rounded-xl bg-red-50 p-3 text-sm text-red-700">{{ error() }}</p>
+  }
+  @if (previous(); as delivery) {
+    <div class="space-y-2 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
+      <p class="font-semibold">Latest delivery · {{ delivery.createdAt | date:'mediumDate' }}</p>
+      <p class="whitespace-pre-wrap">{{ delivery.note }}</p>
+      @if (delivery.link) {
+        <a [href]="delivery.link" target="_blank" rel="noopener noreferrer" class="text-brand-clay underline">Open link</a>
+      }
+      @if (delivery.fileName) {
+        <button type="button" (click)="download()" class="text-brand-clay underline">{{ delivery.fileName }}</button>
+      }
+      @if (delivery.reviewNote) {
+        <p class="whitespace-pre-wrap">Client note · {{ delivery.reviewNote }}</p>
+      }
+    </div>
+  }
+  <form [formGroup]="form" (ngSubmit)="reviewing ? review(true) : deliver()" class="space-y-4">
+    <label class="block text-sm font-semibold text-slate-800">
+      {{ reviewing ? 'Review note' : 'Delivery note' }}
+      <textarea formControlName="note" maxlength="4000" rows="4"
+        class="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 p-3"></textarea>
+    </label>
+    @if (!reviewing) {
+      <label class="block text-sm font-semibold">Work link
+        <input formControlName="link" type="url" placeholder="https://"
+          class="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 p-3" />
+      </label>
+      <div>
+        <p class="text-sm font-semibold text-slate-800">Or attach a file</p>
+        <div class="mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-slate-300 bg-slate-50 p-3">
+          <label class="cursor-pointer rounded-full bg-slate-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-clay focus-within:ring-2 focus-within:ring-brand-clay focus-within:ring-offset-2">
+            Choose file
+            <input #fileInput type="file" (change)="selectFile($event)" class="sr-only" />
+          </label>
+          <span class="min-w-0 break-all text-sm text-slate-600">{{ file()?.name || 'No file selected' }}</span>
+          @if (file()) {
+            <button type="button" (click)="fileInput.value = ''; file.set(null)"
+              class="text-sm font-semibold text-brand-clay underline">Remove</button>
+          }
+        </div>
+        <p class="mt-1 text-xs text-slate-500">Maximum file size 5 MB.</p>
+      </div>
+    }
+    <div class="flex flex-wrap gap-3">
+      <button type="submit" [disabled]="busy() || (reviewing && !previous())"
+        class="rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+        {{ reviewing ? 'Accept delivery' : 'Submit delivery' }}
+      </button>
+      @if (reviewing) {
+        <button type="button" (click)="review(false)" [disabled]="busy() || !previous()"
+          class="rounded-full border border-slate-300 px-5 py-2.5 text-sm font-bold disabled:opacity-50">Request changes</button>
+      }
+      <a routerLink="/marketplace" class="px-3 py-2 text-sm text-slate-600">Back to gigs</a>
+    </div>
+  </form>
+</section>

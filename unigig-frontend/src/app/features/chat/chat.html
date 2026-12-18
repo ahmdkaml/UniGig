@@ -30,6 +30,10 @@
         <h2 class="border-b border-slate-200 pb-3 font-semibold text-slate-900">{{ otherName(thread) }} · {{ thread.gigTitle }}</h2>
         <div class="flex flex-wrap items-center gap-3 pt-3">
           <span class="text-xs font-semibold text-slate-600">{{ thread.gigStatus }}</span>
+          @if (thread.gigStatus === 'DELIVERED' && thread.clientId === auth.currentUser()?.userId) {
+            <a [routerLink]="['/gigs', thread.gigId, 'delivery']" [queryParams]="{ mode: 'review' }"
+               class="rounded-full bg-slate-900 px-4 py-2 text-sm font-bold text-white">Review delivery</a>
+          }
           @if (canAssign(thread)) {
             <button type="button" (click)="changeAssignment(false)" [disabled]="sending()"
               class="rounded-full bg-slate-900 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Assign freelancer</button>
