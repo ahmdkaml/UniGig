@@ -21,6 +21,8 @@ public interface GigRepository extends JpaRepository<Gig, Long> {
 
     List<Gig> findByClientIdOrderByCreatedAtDesc(Long clientId);
 
+    boolean existsByCategoryId(Long categoryId);
+
     @Query("""
             SELECT g
             FROM Gig g

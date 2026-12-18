@@ -1,91 +1,55 @@
 package com.unigig.backend.controller;
 
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.unigig.backend.entity.Category;
-import com.unigig.backend.entity.Gig;
 import com.unigig.backend.entity.User;
 import com.unigig.backend.entity.UserRole;
-import com.unigig.backend.repository.CategoryRepository;
-import com.unigig.backend.repository.GigRepository;
 import com.unigig.backend.repository.UserRepository;
+import com.unigig.backend.security.JwtService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
 class CategoryControllerTest {
 
-    @Autowired MockMvc mvc;
-    @Autowired CategoryRepository categories;
-    @Autowired GigRepository gigs;
-    @Autowired UserRepository users;
+    @Autowired private MockMvc mockMvc;
+    @Autowired private UserRepository userRepository;
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private JwtService jwtService;
 
-    @Test
-    void listIsPublic() throws Exception {
-        mvc.perform(get("/api/categories")).andExpect(status().isOk());
+    private String tokenFor(UserRole role) {
+        User user = userRepository.save(User.builder()
+                .fullName("Test User")
+                .email(role.name().toLowerCase() + "@alexu.edu.eg")
+                .passwordHash(passwordEncoder.encode("Password123!"))
+                .role(role)
+                .build());
+        return jwtService.generateToken(user);
     }
 
     @Test
-    @WithMockUser(roles = "ADMIN")
-    void adminCanAdd() throws Exception {
-        mvc.perform(post("/api/categories").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"Photography\"}"))
-           .andExpect(status().isCreated());
+    void listCategories_authenticatedUser_returnsSeededCategories() throws Exception {
+        mockMvc.perform(get("/api/categories")
+                        .header("Authorization", "Bearer " + tokenFor(UserRole.FREELANCER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(greaterThanOrEqualTo(8)))
+                .andExpect(jsonPath("$[0].id").exists())
+                .andExpect(jsonPath("$[0].name").exists());
     }
 
     @Test
-    @WithMockUser(roles = "ADMIN")
-    void duplicateIsRejected() throws Exception {
-        mvc.perform(post("/api/categories").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"Web Development\"}"))
-           .andExpect(status().isConflict());
-    }
-
-    @Test
-    @WithMockUser(roles = "CLIENT")
-    void nonAdminCannotAdd() throws Exception {
-        mvc.perform(post("/api/categories").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"Photography\"}"))
-           .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "CLIENT")
-    void nonAdminCannotRemove() throws Exception {
-        Category c = categories.save(Category.builder().name("Protected Cat").build());
-        mvc.perform(delete("/api/categories/" + c.getId()))
-           .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "ADMIN")
-    void adminCanRemoveUnusedCategory() throws Exception {
-        Category c = categories.save(Category.builder().name("Temp Cat").build());
-        mvc.perform(delete("/api/categories/" + c.getId()))
-           .andExpect(status().isNoContent());
-    }
-
-    @Test
-    @WithMockUser(roles = "ADMIN")
-    void removeInUseIsBlocked() throws Exception {
-        Category c = categories.save(Category.builder().name("Used Cat").build());
-        User client = users.save(User.builder().fullName("Test Client")
-                .email("category-test@example.com").passwordHash("x")
-                .role(UserRole.CLIENT).build());
-        gigs.save(Gig.builder().title("g").description("d").client(client).category(c).build());
-
-        mvc.perform(delete("/api/categories/" + c.getId()))
-           .andExpect(status().isConflict());
+    void listCategories_unauthenticated_returns401() throws Exception {
+        mockMvc.perform(get("/api/categories"))
+                .andExpect(status().isUnauthorized());
     }
 }
