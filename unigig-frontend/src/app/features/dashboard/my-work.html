@@ -114,18 +114,12 @@
               </td>
               <td class="px-6 py-4">
                 @if (gig.status === 'IN_PROGRESS') {
-                  <button
-                    type="button"
-                    (click)="deliverWork(gig.id)"
-                    [disabled]="deliveringGigId() === gig.id"
-                    class="rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-clay disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {{ deliveringGigId() === gig.id ? 'Submitting...' : 'Deliver work' }}
-                  </button>
+                  <a [routerLink]="['/gigs', gig.id, 'delivery']"
+                     class="rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-brand-clay">Deliver work</a>
                 } @else if (gig.status === 'DELIVERED') {
-                  <span class="text-xs font-semibold text-slate-600">
-                    Waiting for client review
-                  </span>
+                  <a [routerLink]="['/gigs', gig.id, 'delivery']" class="text-xs font-semibold text-brand-clay underline">
+                    View delivery · Waiting for review
+                  </a>
                 } @else {
                   <span class="text-xs text-slate-400">-</span>
                 }
