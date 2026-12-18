@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.unigig.backend.dto.ClientGigResponse;
 import com.unigig.backend.dto.CreateGigRequest;
 import com.unigig.backend.dto.GigResponse;
 import com.unigig.backend.dto.MyWorkGigResponse;
@@ -51,5 +52,14 @@ public class GigController {
     ) {
         Page<MyWorkGigResponse> response = gigService.getMyWork(tab, page, authentication);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/mine")
+    public ResponseEntity<Page<ClientGigResponse>> getMyGigs(
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(gigService.getMyGigs(status, page, authentication));
     }
 }
